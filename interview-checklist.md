@@ -35,11 +35,29 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.
+1.Describe your solution's components, and the reasoning behind splitting them out as you have. In the first module you will have seen the data flow between the UI, backend service and Gemini. The UI takes input from the user, passes it to the backend (via handler) and receives a result to display. gemini_client.py is responsible for talking to Gemini, including retrying and dealing with any errors, and recording the number of tokens used and time taken to get a response.
+
+You should appreciate why we have split the functionality across these three areas, facilitating e.g. testing of each. By the end of the module you should have a working chat application, and visibility of Gemini usage and latencies. You will build on this in subsequent modules.
 2.
 3.
-4.
-5.
+4.How will we deal with errors, e.g. if the API returns an error or we are rate limited? In module 1 we have implemented a retry mechanism in gemini_client.py using the Tenacity library to retry up to 3 times, sleeping for 1s and 2s respectively between retries. If we have exhausted all 3 retries, we catch the exception and show a user friendly message to the user.
+
+We have also implemented a way to measure the overall time taken to get a response from the API (including time spent retrying and sleeping). This will make our application more robust to errors, and is something we can build on in later modules to implement e.g. better logging of errors and alternative fallbacks.
+5.In the first Module, I learned that the user’s message and a system instruction that defines the assistant’s role and behaviour are passed to the Gemini API. In place of real confidential data, we use dummy data about employees of a fictional company. API keys are stored in a separate .env file. This and other sensitive data should not be uploaded to GitHub, i.e. should be added to the .gitignore file.
+
+I understood the need to protect the privacy of the information in the enterprise and control the extent of information made available to an external AI model. In future I will be able to add validation of the inputs to the model, confirm the identity of the user and restrict access to the employee data.
 6.
-7.
-8.
+7.What is the associated cost and how long does it take?
+
+Within module 1 I learnt how to log a prompt, response and total tokens used by analysing the ‘usage_metadata’ section of Gemini’s client response (gemini_client.py). I also recognised how to analyse the total time taken for a response, which includes re-trying and waiting periods for back-off, and realised how LangSmith can be used to analyse an API’s cost, usage and speed.
+
+I recognised that increasing prompt, response and API usage can all lead to higher costs and slower speeds. Going forwards I can utilise my knowledge of these factors to refine prompts, limit superfluous API usages and so further enhance both the performance and cost-effectiveness of my application.
+
+Precise figures relating to cost, tokens and time should be included based on my real LangSmith analysis and chatbot results.
+8.What was your development?
+
+I developed and embedded the Gemini API into FinnacleDesk along with re-try, error management and time keeping features. I utilised Kiro to help with my development and learnt how to analyse requirement, design and code development documentation to then authorise the code for development.
+
+I recognised that the time keeping feature within the re-try function would continually restart and so provide incorrect time keeping data. I also learnt how to use Git and GitHub to manage my version control and development of each module.
+
+Ideally I have produced a stable and easily amendable chatbot which is able to interact with Gemini. It should also be able to effectively manage errors when interacting with an API and analyse both user engagement and system performance. For subsequent modules, I can continue to use my systematic development process to further develop more sophisticated AI functionality. This will allow me to critically analyse, and not just passively accept, AI generated code.
