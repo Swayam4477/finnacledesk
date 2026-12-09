@@ -49,4 +49,61 @@ def call_gemini(message_text: str, system_instruction: str) -> dict:
       usage_metadata (prompt_token_count, candidates_token_count, total_token_count);
     - duration: the seconds the call took, including any retries.
     """
-    raise NotImplementedError("Module 1: fill in call_gemini()")
+    # Step 3: Start timer in outer function (never resets)
+    start_time = time.perf_counter()
+    
+    # Step 1 & 2: Define retry helper with correct parameters
+    @retry(
+        stop=stop_after_attempt(3),
+        wait=wait_exponential(multiplier=1, min=1, max=4),
+        reraise=True
+    )
+    def _call_gemini_with_retry(message_text: str, system_instruction: str):
+        """Internal helper that performs the API call with retry logic."""
+        # Step 4: Create Gemini client
+        client = genai.Client(api_key=os.getenv("GEMINI_API_KEY"))
+        
+        # Step 5: Call generate_content with required parameters
+        response = client.models.generate_content(
+            model=MODEL_NAME,
+            contents=message_text,
+            config=types.GenerateContentConfig(system_instruction=system_instruction)
+        )
+        
+        # Step 6: Return response object
+        return response
+    
+    # Step 7: Call helper with exception handling
+    try:
+        response = _call_gemini_with_retry(message_text, system_instruction)
+    except Exception as e:
+        raise GeminiAPIError("Gemini API unavailable after 3 attempts") from e
+    
+    # Step 8: Validate usage_metadata exists
+    if not response.usage_metadata:
+        raise GeminiAPIError("Missing token counts")
+    
+    # Step 9: Extract and validate token counts
+    input_tokens = response.usage_metadata.prompt_token_count
+    output_tokens = response.usage_metadata.candidates_token_count
+    total_tokens = response.usage_metadata.total_token_count
+    
+    if input_tokens is None or output_tokens is None or total_tokens is None:
+        raise GeminiAPIError("Missing token counts")
+    
+    # Step 10: Extract reply text
+    reply = response.text or ""
+    
+    # Step 11: Calculate total duration
+    duration = time.perf_counter() - start_time
+    
+    # Step 12: Return result dict
+    return {
+        "reply": reply,
+        "usage_metadata": {
+            "input_tokens": input_tokens,
+            "output_tokens": output_tokens,
+            "total_tokens": total_tokens
+        },
+        "duration": duration
+    }
