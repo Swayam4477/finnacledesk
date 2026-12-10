@@ -44,6 +44,11 @@ I added a further MCP tool (get_my_expense_claims) to FinnacleDesk, in finnacle_
 
 I have therefore learnt the principle of exposing data to an AI application via MCP tools. The tool can be invoked from the command line in this module, but in the following module I will integrate it into the Agent to enable employees to query their expense claims via the chatbot interface.
 
+Module 3b answer:
+LangGraph StateGraph was employed for creating an agent loop in agent.py file. User’s input is first filtered through guard.py and, if approved, Gemini determines what MCP tool will be called, gets their output, and produces an answer based on it. Agent can make only four AI requests per message, and I have not included conversation history or follow-up questions into it since they do not belong here.
+
+
+
 2.
 (Answered after performing module 2)
 How do you know the AI’s answer is correct?
@@ -57,6 +62,9 @@ Module 3a answer:
 I've created a tool which takes no input from the AI model, to choose an employee's identity. It uses asker_id_from(ctx) to pull the employee's identity from the trusted metadata of the request. If it is unable to do so, it errors.
 
 I have also added filters to restrict the data each employee can access. When I tested this, E017 only saw expense EXP-0033 and E012 only their 2 expenses. I've since realised that I need to enforce these security constraints in code, rather than rely on the instructions I give to the AI model.
+
+Module 3b answer:
+I added a guard in guard.py based on a regular expression, where the guard can detect the staff ID of another employee, without being case sensitive, and then denies the request without making any AI call or other. The MCP server also filters requests for expenses separately based on asker metadata without using an employee ID sent by AI.
 
 4.
 
@@ -78,6 +86,10 @@ What data structure or algorithm does your system use, and why?
 Module 2 taught me how vector embeddings, cosine similarity, and top-k retrieval are used for semantic search. The system separates the handbook into 12 unique rules, creates vector embeddings of the rules stored in ChromaDB and retrieves up to five semantically similar passages using them.
 
 Python sets were also learned by me in the found_rule_ids() function that enables membership test with average O(1) time complexity, prevents forged citations and removes duplicate rule IDs. It became clear to me why choosing proper data structures and algorithms increases system performance and reliability. This concept will be useful in my future projects.
+
+Module 3b answer:
+The regular expressions were used for employee ID identification, as well as an agent workflow on graph implemented using LangGraph StateGraph. This graph consists of a model node, tool execution node, and conditional routing edge which makes a decision if processing needs to be continued or stopped. Moreover, there was implemented the use of a counter to ensure the four-call limitation.
+
 
 7.
 
@@ -116,3 +128,6 @@ There were two key decisions here. First was not using model-based employee IDs 
 As part of the implementation, I made 70 modifications to server.py, where seven of the regression tests and eight of the system checks passed. I committed my implementation to the Git using the provided application files.
 
 Through this module I have been able to learn about MCP tools, structured JSON response, trusted identity, data isolation, and security guardrails. Then we can move on in the next modules to create secure AI agents that can communicate with various external systems such as databases and APIs.
+
+Module 3b answer:
+The guard.py and agent.py files were generated following Kiro’s G.U.I.D.E process while reusing the provided MCP and model helpers. While doing the planning phase for code generation, I found out that there is a potential conflict in naming of tools state and tools graph node, so I requested Kiro to change the name of the graph node to execute_tools.
