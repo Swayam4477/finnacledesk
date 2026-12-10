@@ -35,22 +35,28 @@ Some answers come from what **you** built, and some from the full FinnacleDesk y
 
 For each question, write two or three sentences in your own words, with one real number or file name from your build.
 
-1.Describe your solution's components, and the reasoning behind splitting them out as you have. In the first module you will have seen the data flow between the UI, backend service and Gemini. The UI takes input from the user, passes it to the backend (via handler) and receives a result to display. gemini_client.py is responsible for talking to Gemini, including retrying and dealing with any errors, and recording the number of tokens used and time taken to get a response.
+1.
+
+Describe your solution's components, and the reasoning behind splitting them out as you have. In the first module you will have seen the data flow between the UI, backend service and Gemini. The UI takes input from the user, passes it to the backend (via handler) and receives a result to display. gemini_client.py is responsible for talking to Gemini, including retrying and dealing with any errors, and recording the number of tokens used and time taken to get a response.
 
 You should appreciate why we have split the functionality across these three areas, facilitating e.g. testing of each. By the end of the module you should have a working chat application, and visibility of Gemini usage and latencies. You will build on this in subsequent modules.
 
 Module 3a answer:
+
 I added a further MCP tool (get_my_expense_claims) to FinnacleDesk, in finnacle_mcp_server/server.py, to allow the employee to retrieve their expense claims. The employee id is obtained from the trusted metadata associated with the request, the appropriate CSV file is read and the employee's expense claims extracted, ordered by date (descending) and returned as JSON.
 
 I have therefore learnt the principle of exposing data to an AI application via MCP tools. The tool can be invoked from the command line in this module, but in the following module I will integrate it into the Agent to enable employees to query their expense claims via the chatbot interface.
 
 Module 3b answer:
+
 LangGraph StateGraph was employed for creating an agent loop in agent.py file. User’s input is first filtered through guard.py and, if approved, Gemini determines what MCP tool will be called, gets their output, and produces an answer based on it. Agent can make only four AI requests per message, and I have not included conversation history or follow-up questions into it since they do not belong here.
 
 
 
 2.
+
 (Answered after performing module 2)
+
 How do you know the AI’s answer is correct?
 In Module 2, I learned about Retrieval-Augmented Generation (RAG) and how it increases the reliability of AI’s responses by retrieving relevant information from the Finance handbook and then answering questions based on the retrieved content. In the found_rule_ids() function in handbook_search.py, I verified that the cited rule IDs indeed existed in the retrieved passages using plain Python code.
 
@@ -59,12 +65,19 @@ As mentioned in the tests, the meal limit question was accurately referenced to 
 
 3.
 Module 3a answer:
+
 I've created a tool which takes no input from the AI model, to choose an employee's identity. It uses asker_id_from(ctx) to pull the employee's identity from the trusted metadata of the request. If it is unable to do so, it errors.
 
 I have also added filters to restrict the data each employee can access. When I tested this, E017 only saw expense EXP-0033 and E012 only their 2 expenses. I've since realised that I need to enforce these security constraints in code, rather than rely on the instructions I give to the AI model.
 
 Module 3b answer:
+
 I added a guard in guard.py based on a regular expression, where the guard can detect the staff ID of another employee, without being case sensitive, and then denies the request without making any AI call or other. The MCP server also filters requests for expenses separately based on asker metadata without using an employee ID sent by AI.
+
+Module 4 answer:
+
+Deterministic rules were used which reject duplicate or late claims, and also route over-limit or unknown grade claims to management for approval.
+The entire financial decision is made via Python code, not AI or receipt instructions.
 
 4.
 
@@ -73,22 +86,31 @@ How will we deal with errors, e.g. if the API returns an error or we are rate li
 We have also implemented a way to measure the overall time taken to get a response from the API (including time spent retrying and sleeping). This will make our application more robust to errors, and is something we can build on in later modules to implement e.g. better logging of errors and alternative fallbacks.
 
 5.
+
 In the first Module, I learned that the user’s message and a system instruction that defines the assistant’s role and behaviour are passed to the Gemini API. In place of real confidential data, we use dummy data about employees of a fictional company. API keys are stored in a separate .env file. This and other sensitive data should not be uploaded to GitHub, i.e. should be added to the .gitignore file.
 
 I understood the need to protect the privacy of the information in the enterprise and control the extent of information made available to an external AI model. In future I will be able to add validation of the inputs to the model, confirm the identity of the user and restrict access to the employee data.
 
 Module 3a answer:
+
 I used a (dummy) dataset of employee expenses in data/expense_claims.csv, with 9 columns relating to each expense claim (e.g. Employee #, Claim #, date incurred, supplier, $ value, is approved etc). When the user makes a request, the relevant subset of claims for that Employee will be selected and returned. Note that the Employee is determined from metadata external to the user's prompt and hence available to the AI. Of course I kept my API keys and .env secure! It's an important lesson in segregating and controlling access to data in your AI solutions.
 
 6.
 (Answered after performing module 2)
+
 What data structure or algorithm does your system use, and why?
 Module 2 taught me how vector embeddings, cosine similarity, and top-k retrieval are used for semantic search. The system separates the handbook into 12 unique rules, creates vector embeddings of the rules stored in ChromaDB and retrieves up to five semantically similar passages using them.
 
 Python sets were also learned by me in the found_rule_ids() function that enables membership test with average O(1) time complexity, prevents forged citations and removes duplicate rule IDs. It became clear to me why choosing proper data structures and algorithms increases system performance and reliability. This concept will be useful in my future projects.
 
 Module 3b answer:
+
 The regular expressions were used for employee ID identification, as well as an agent workflow on graph implemented using LangGraph StateGraph. This graph consists of a model node, tool execution node, and conditional routing edge which makes a decision if processing needs to be continued or stopped. Moreover, there was implemented the use of a counter to ensure the four-call limitation.
+
+Module 4 answer:
+
+Normalized vendor-date pairs were used for detecting duplicates, resulting in average O(1) lookup after O(n) set creation.
+Dictionary lookups for grade-based limitations, date calculations, and conditional logic based on priorities were also performed.
 
 
 7.
@@ -101,11 +123,18 @@ I recognised that increasing prompt, response and API usage can all lead to high
 
 Precise figures relating to cost, tokens and time should be included based on my real LangSmith analysis and chatbot results.
 
+Module 4 answer:
+
+I was able to remove AI calls from finance-related decision-making using pure Python code.
+In the RC-14 test run, claim validation and approval took 0.01 seconds, without any AI calls or tokens being used.
+
 
 8.
 
 What was your development?
+
 Module 1 answer:
+
 I developed and embedded the Gemini API into FinnacleDesk along with re-try, error management and time keeping features. I utilised Kiro to help with my development and learnt how to analyse requirement, design and code development documentation to then authorise the code for development.
 
 I recognised that the time keeping feature within the re-try function would continually restart and so provide incorrect time keeping data. I also learnt how to use Git and GitHub to manage my version control and development of each module.
@@ -113,6 +142,7 @@ I recognised that the time keeping feature within the re-try function would cont
 Ideally I have produced a stable and easily amendable chatbot which is able to interact with Gemini. It should also be able to effectively manage errors when interacting with an API and analyse both user engagement and system performance. For subsequent modules, I can continue to use my systematic development process to further develop more sophisticated AI functionality. This will allow me to critically analyse, and not just passively accept, AI generated code.
 
 Module 2 answer:
+
  As far as Module 2 is concerned, my work focused on transforming FinnacleDesk from a plain chatbot to a RAG-based assistant, which is able to retrieve relevant handbook rules and respond based on them. I made progress on rule extraction in build_index.py, as well as semantic search by using ChromaDB and deterministic citation filtering in handbook_search.py.
 
 When evaluating Kiro's suggestions, I declined to use the solution of returning an empty list when there is no handbook index present as it will hide a potential system error. Additionally, I have found an unneeded embedding API request prior to index validation and recommended fail-fast solution.
@@ -130,4 +160,11 @@ As part of the implementation, I made 70 modifications to server.py, where seven
 Through this module I have been able to learn about MCP tools, structured JSON response, trusted identity, data isolation, and security guardrails. Then we can move on in the next modules to create secure AI agents that can communicate with various external systems such as databases and APIs.
 
 Module 3b answer:
+
 The guard.py and agent.py files were generated following Kiro’s G.U.I.D.E process while reusing the provided MCP and model helpers. While doing the planning phase for code generation, I found out that there is a potential conflict in naming of tools state and tools graph node, so I requested Kiro to change the name of the graph node to execute_tools.
+
+
+Module 4 answer:
+
+decide_claim() was coded as part of claim_rules.py with the help of Kiro's G.U.I.D.E. approach and fixed bugs concerning handling of missing employee grade information.
+I have successfully checked 11 tests from module 4 and 43 regression tests, and the coding is committed with commit ID 3ffcb27.
