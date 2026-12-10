@@ -146,3 +146,8 @@ Implemented `decide_claim()` in `claim_rules.py` to apply three business rules (
 - No logging or database writes inside `decide_claim()` (kept pure)
 - No automatic correction of claim data
 - No additional business rules beyond the three specified
+
+## Commit, 2026-12-10T16:47:31Z
+**Student said:** "feat: implement deterministic expense claim decision rules (Module 4)"
+**Done:** Committed as 3ffcb27. Working tree clean.
+**Decision:** Module 4 complete.
