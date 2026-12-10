@@ -39,6 +39,10 @@ For each question, write two or three sentences in your own words, with one real
 
 You should appreciate why we have split the functionality across these three areas, facilitating e.g. testing of each. By the end of the module you should have a working chat application, and visibility of Gemini usage and latencies. You will build on this in subsequent modules.
 
+Module 3a answer:
+I added a further MCP tool (get_my_expense_claims) to FinnacleDesk, in finnacle_mcp_server/server.py, to allow the employee to retrieve their expense claims. The employee id is obtained from the trusted metadata associated with the request, the appropriate CSV file is read and the employee's expense claims extracted, ordered by date (descending) and returned as JSON.
+
+I have therefore learnt the principle of exposing data to an AI application via MCP tools. The tool can be invoked from the command line in this module, but in the following module I will integrate it into the Agent to enable employees to query their expense claims via the chatbot interface.
 
 2.
 (Answered after performing module 2)
@@ -49,16 +53,24 @@ As mentioned in the tests, the meal limit question was accurately referenced to 
 
 
 3.
+Module 3a answer:
+I've created a tool which takes no input from the AI model, to choose an employee's identity. It uses asker_id_from(ctx) to pull the employee's identity from the trusted metadata of the request. If it is unable to do so, it errors.
 
+I have also added filters to restrict the data each employee can access. When I tested this, E017 only saw expense EXP-0033 and E012 only their 2 expenses. I've since realised that I need to enforce these security constraints in code, rather than rely on the instructions I give to the AI model.
 
 4.
 
 How will we deal with errors, e.g. if the API returns an error or we are rate limited? In module 1 we have implemented a retry mechanism in gemini_client.py using the Tenacity library to retry up to 3 times, sleeping for 1s and 2s respectively between retries. If we have exhausted all 3 retries, we catch the exception and show a user friendly message to the user.
 
 We have also implemented a way to measure the overall time taken to get a response from the API (including time spent retrying and sleeping). This will make our application more robust to errors, and is something we can build on in later modules to implement e.g. better logging of errors and alternative fallbacks.
-5.In the first Module, I learned that the user’s message and a system instruction that defines the assistant’s role and behaviour are passed to the Gemini API. In place of real confidential data, we use dummy data about employees of a fictional company. API keys are stored in a separate .env file. This and other sensitive data should not be uploaded to GitHub, i.e. should be added to the .gitignore file.
+
+5.
+In the first Module, I learned that the user’s message and a system instruction that defines the assistant’s role and behaviour are passed to the Gemini API. In place of real confidential data, we use dummy data about employees of a fictional company. API keys are stored in a separate .env file. This and other sensitive data should not be uploaded to GitHub, i.e. should be added to the .gitignore file.
 
 I understood the need to protect the privacy of the information in the enterprise and control the extent of information made available to an external AI model. In future I will be able to add validation of the inputs to the model, confirm the identity of the user and restrict access to the employee data.
+
+Module 3a answer:
+I used a (dummy) dataset of employee expenses in data/expense_claims.csv, with 9 columns relating to each expense claim (e.g. Employee #, Claim #, date incurred, supplier, $ value, is approved etc). When the user makes a request, the relevant subset of claims for that Employee will be selected and returned. Note that the Employee is determined from metadata external to the user's prompt and hence available to the AI. Of course I kept my API keys and .env secure! It's an important lesson in segregating and controlling access to data in your AI solutions.
 
 6.
 (Answered after performing module 2)
@@ -94,3 +106,13 @@ Module 2 answer:
 When evaluating Kiro's suggestions, I declined to use the solution of returning an empty list when there is no handbook index present as it will hide a potential system error. Additionally, I have found an unneeded embedding API request prior to index validation and recommended fail-fast solution.
 
 The reported output was a searchable index of 12 handbook rules, out of which six passed unit tests and eight were validated successfully. In the following modules, I will be able to develop further on this system with the help of agent-related instruments and guardrails, as well as AI code evaluations.
+
+Module 3a answer:
+
+For Module 3a I created a secure MCP tool for accessing employee specific expense claims through Kiro and the G.U.I.D.E. development process. The functional requirements, execution plan, and code generation plan were covered before signing off on this implementation.
+
+There were two key decisions here. First was not using model-based employee IDs and ensuring that identity is only based on trusted request metadata. Also, I had a question of whether it makes sense to define an empty Pydantic model for input validation.
+
+As part of the implementation, I made 70 modifications to server.py, where seven of the regression tests and eight of the system checks passed. I committed my implementation to the Git using the provided application files.
+
+Through this module I have been able to learn about MCP tools, structured JSON response, trusted identity, data isolation, and security guardrails. Then we can move on in the next modules to create secure AI agents that can communicate with various external systems such as databases and APIs.
