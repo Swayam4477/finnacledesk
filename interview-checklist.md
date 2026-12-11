@@ -51,6 +51,9 @@ Module 3b answer:
 
 LangGraph StateGraph was employed for creating an agent loop in agent.py file. User’s input is first filtered through guard.py and, if approved, Gemini determines what MCP tool will be called, gets their output, and produces an answer based on it. Agent can make only four AI requests per message, and I have not included conversation history or follow-up questions into it since they do not belong here.
 
+Module 6 answer:
+
+I created two additional test cases in scenarios.yaml through the eval runner and replay functionality which is available. I did not have to modify the application itself or the recordings since the infrastructure already supports it.
 
 
 2.
@@ -61,6 +64,10 @@ How do you know the AI’s answer is correct?
 In Module 2, I learned about Retrieval-Augmented Generation (RAG) and how it increases the reliability of AI’s responses by retrieving relevant information from the Finance handbook and then answering questions based on the retrieved content. In the found_rule_ids() function in handbook_search.py, I verified that the cited rule IDs indeed existed in the retrieved passages using plain Python code.
 
 As mentioned in the tests, the meal limit question was accurately referenced to rule ID FIN-001 with a similarity score of 0.72, whereas the fictitious rule ID FIN-099 was discredited as a source. I knew that checking for the correctness of citations would reduce the number of hallucinations, but it would not ensure complete accuracy of the facts.
+
+Module 6 answer: 
+
+The normal receipt automatically got approved, while the receipt with the hidden message was sent to the manager. All the 14 cases were successful without any hallucinations for the five answering cases.
 
 
 3.
@@ -138,6 +145,10 @@ Module 4 answer:
 I was able to remove AI calls from finance-related decision-making using pure Python code.
 In the RC-14 test run, claim validation and approval took 0.01 seconds, without any AI calls or tokens being used.
 
+Module 6 answer: 
+
+This was done in replay mode without executing any calls via Gemini live, and so there were no costs incurred in the API. The median live latency was 3.73 seconds, with the live generation cost estimated at $0.009.
+
 
 8.
 
@@ -181,3 +192,8 @@ I have successfully checked 11 tests from module 4 and 43 regression tests, and 
 Module 5 answer: 
 
 The four functions were implemented using Kiro’s G.U.I.D.E. process in links.py without making any changes to the provided code files. All 9 tests from Module 5 and 59 regression tests were checked and I manually tested the cases of repeated approvals, conflicting decisions, and tampered links.
+
+Module 6 answer:
+
+I created two evaluation cases using scenarios.yaml through Kiro’s G.U.I.D.E process. It was confirmed that all 3 Module 6 test cases, 14 evaluation cases, and 62 regression tests have been successful without modifying the current recordings.
+
