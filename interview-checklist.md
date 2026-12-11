@@ -106,7 +106,8 @@ I understood the need to protect the privacy of the information in the enterpris
 
 Module 3a answer:
 
-I used a (dummy) dataset of employee expenses in data/expense_claims.csv, with 9 columns relating to each expense claim (e.g. Employee #, Claim #, date incurred, supplier, $ value, is approved etc). When the user makes a request, the relevant subset of claims for that Employee will be selected and returned. Note that the Employee is determined from metadata external to the user's prompt and hence available to the AI. Of course I kept my API keys and .env secure! It's an important lesson in segregating and controlling access to data in your AI solutions.
+The AI gets the expense reports of only the requesting employee, but not the whole set of employee data. In server.py, I implemented this limitation by using the trusted metadata from the request, rather than letting the AI figure out which employee it is talking to.
+
 
 6.
 (Answered after performing module 2)
@@ -125,7 +126,7 @@ Module 4 answer:
 Normalized vendor-date pairs were used for detecting duplicates, resulting in average O(1) lookup after O(n) set creation.
 Dictionary lookups for grade-based limitations, date calculations, and conditional logic based on priorities were also performed.
 
-Module 6 answer:
+Module 5 answer:
 
 For signing URLs, HMAC-SHA256 was used. For comparing signatures, hmac.compare_digest() function was employed. For checking tokens, I used regular expressions and for idempotent updating of user information, I used atomic SQL UPDATE statement.
 
