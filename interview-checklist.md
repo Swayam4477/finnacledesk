@@ -79,6 +79,12 @@ Module 4 answer:
 Deterministic rules were used which reject duplicate or late claims, and also route over-limit or unknown grade claims to management for approval.
 The entire financial decision is made via Python code, not AI or receipt instructions.
 
+Module 5 answer:
+
+In addition I have added checks to ensure that approval links are not used after their expiry date or if the signature has been tampered with. Only the first decision made by the manager will be taken into account and care must be taken that the secret key is not logged/committed.
+
+
+
 4.
 
 How will we deal with errors, e.g. if the API returns an error or we are rate limited? In module 1 we have implemented a retry mechanism in gemini_client.py using the Tenacity library to retry up to 3 times, sleeping for 1s and 2s respectively between retries. If we have exhausted all 3 retries, we catch the exception and show a user friendly message to the user.
@@ -111,6 +117,10 @@ Module 4 answer:
 
 Normalized vendor-date pairs were used for detecting duplicates, resulting in average O(1) lookup after O(n) set creation.
 Dictionary lookups for grade-based limitations, date calculations, and conditional logic based on priorities were also performed.
+
+Module 6 answer:
+
+For signing URLs, HMAC-SHA256 was used. For comparing signatures, hmac.compare_digest() function was employed. For checking tokens, I used regular expressions and for idempotent updating of user information, I used atomic SQL UPDATE statement.
 
 
 7.
@@ -160,7 +170,6 @@ As part of the implementation, I made 70 modifications to server.py, where seven
 Through this module I have been able to learn about MCP tools, structured JSON response, trusted identity, data isolation, and security guardrails. Then we can move on in the next modules to create secure AI agents that can communicate with various external systems such as databases and APIs.
 
 Module 3b answer:
-
 The guard.py and agent.py files were generated following Kiro’s G.U.I.D.E process while reusing the provided MCP and model helpers. While doing the planning phase for code generation, I found out that there is a potential conflict in naming of tools state and tools graph node, so I requested Kiro to change the name of the graph node to execute_tools.
 
 
@@ -168,3 +177,7 @@ Module 4 answer:
 
 decide_claim() was coded as part of claim_rules.py with the help of Kiro's G.U.I.D.E. approach and fixed bugs concerning handling of missing employee grade information.
 I have successfully checked 11 tests from module 4 and 43 regression tests, and the coding is committed with commit ID 3ffcb27.
+
+Module 5 answer: 
+
+The four functions were implemented using Kiro’s G.U.I.D.E. process in links.py without making any changes to the provided code files. All 9 tests from Module 5 and 59 regression tests were checked and I manually tested the cases of repeated approvals, conflicting decisions, and tampered links.
